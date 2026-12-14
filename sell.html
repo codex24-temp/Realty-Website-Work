@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sell or list your property | Property listings in India</title>
+  <meta name="description" content="Send your property details and photos or videos to our team. We will contact you to verify the information before creating a listing.">
+  <meta name="theme-color" content="#8DB9F0">
+  <meta name="brand-title" content="Sell your property | {name}">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="site.js"></script>
+</head>
+<body class="sell-page">
+  <a class="skip" href="#main">Skip to main content</a>
+  <nav class="rail glass" aria-label="Site navigation">
+    <ul>
+      <li><a class="rail-link" href="index.html" aria-label="Home" data-label="Home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg></a></li>
+      <li><a class="rail-link" href="search.html" aria-label="Search properties" data-label="Search properties"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a></li>
+      <li><a class="rail-link" href="index.html#contact" aria-label="Contact us" data-label="Contact us"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></a></li>
+      <li class="rail-rule" role="presentation"></li>
+      <li><a class="rail-link" href="privacy.html" aria-label="Privacy Policy" data-label="Privacy Policy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6z"/></svg></a></li>
+      <li><a class="rail-link" href="terms.html" aria-label="Terms and Conditions" data-label="Terms and Conditions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></a></li>
+      <li class="rail-rule" role="presentation"></li>
+      <li><button class="rail-link theme" id="themeToggle" type="button" aria-label="Switch to dark theme" data-label="Switch theme"><svg class="icon i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="icon i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l-1.4 1.4M17.3 6.7l1.4-1.4"/></svg></button></li>
+    </ul>
+  </nav>
+
+  <header class="band sell-band">
+    <nav class="topbar sell-deal-nav" aria-label="Property actions">
+      <a class="site-brand" href="index.html" aria-label="Radhe Urban Realty home">
+        <img src="assets/radhe-urban-realty-logo.png" alt="" width="72" height="72">
+        <span class="site-brand-wordmark"><span class="site-brand-name">RADHE</span><span class="site-brand-sub">URBAN REALTY</span></span>
+        <span class="site-brand-divider" aria-hidden="true"></span>
+        <span class="site-brand-tagline">Your Trusted Property Associate & Consultant</span>
+      </a>
+      <a class="mode mode-buy glass" href="search.html?for=sale"><span>Buy</span></a>
+      <a class="mode mode-sell glass" href="sell.html" aria-current="page"><span>Sell</span></a>
+      <a class="mode mode-rent glass" href="search.html?for=rent"><span>Rent</span></a>
+    </nav>
+    <div class="band-copy">
+      <p class="eyebrow">For property owners</p>
+      <h1>Tell us about your property</h1>
+      <p class="result-count">Share the basics. Our team will contact you to verify the details before preparing a listing.</p>
+    </div>
+  </header>
+
+  <main id="main" class="sell-wrap">
+    <p class="sell-brokerage glass">
+      <strong class="sell-brokerage-rate">1%</strong>
+      <span class="sell-brokerage-label">Brokerage for<br>property resellers</span>
+    </p>
+    <div class="sell-layout">
+      <section class="sell-form-panel panel glass" aria-labelledby="sellFormTitle">
+        <div class="sell-form-heading">
+          <p class="eyebrow">Property enquiry</p>
+          <h2 id="sellFormTitle">Submit your details</h2>
+          <p>Required fields are marked with an asterisk. You can share more information with the team later.</p>
+        </div>
+        <form id="sellForm" enctype="multipart/form-data" novalidate>
+          <div class="sell-fields">
+            <div class="sell-form-section sell-field-wide"><span>01</span><h3>Your contact details</h3></div>
+            <label class="form-field"><span class="form-label">Your name <span class="required-marker" aria-hidden="true">*</span></span><input name="name" autocomplete="name" maxlength="120" required></label>
+            <label class="form-field"><span class="form-label">Phone number <span class="required-marker" aria-hidden="true">*</span></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="e.g. +91 98765 43210" required></label>
+            <label class="form-field"><span class="form-label">Email <span class="field-optional">Optional</span></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
+
+            <div class="sell-form-section sell-field-wide"><span>02</span><h3>Property details</h3></div>
+            <label class="form-field"><span class="form-label">Property type <span class="required-marker" aria-hidden="true">*</span></span><select name="category" required><option value="">Choose a type</option><option value="home">Home or apartment</option><option value="commercial">Commercial property</option><option value="plot">Plot</option><option value="agricultural">Agricultural land</option></select></label>
+            <label class="form-field sell-field-wide"><span class="form-label">Property title or short name <span class="required-marker" aria-hidden="true">*</span></span><input name="propertyTitle" maxlength="180" placeholder="e.g. 2-bedroom home in Indore" required></label>
+            <label class="form-field"><span class="form-label">Expected price in rupees <span class="field-optional">Optional</span></span><input name="askingPrice" type="number" inputmode="numeric" min="1" step="1" placeholder="₹"></label>
+            <label class="form-field"><span class="form-label">Area in sq ft <span class="field-optional">Optional</span></span><input name="areaSqft" type="number" inputmode="numeric" min="1" step="1"></label>
+            <label class="form-field sell-field-wide"><span class="form-label">More about the property <span class="field-optional">Optional</span></span><textarea name="description" rows="4" maxlength="3000" placeholder="Rooms, access, nearby landmarks, or other useful details."></textarea></label>
+
+            <div class="sell-form-section sell-field-wide"><span>03</span><h3>Property location</h3></div>
+            <label class="form-field sell-field-wide"><span class="form-label">Locality <span class="field-optional">Optional</span></span><input name="locality" maxlength="120" autocomplete="address-level3"></label>
+            <label class="form-field"><span class="form-label">City <span class="required-marker" aria-hidden="true">*</span></span><input name="city" maxlength="120" autocomplete="address-level2" required></label>
+            <label class="form-field"><span class="form-label">State <span class="required-marker" aria-hidden="true">*</span></span><input name="state" maxlength="120" autocomplete="address-level1" required></label>
+
+            <div class="sell-form-section sell-field-wide"><span>04</span><h3>Photos and permission</h3></div>
+            <label class="form-field sell-field-wide sell-upload-field"><span class="form-label">Photos and videos <span class="field-optional">Optional</span></span><span class="sell-file-limit">Up to 12 files · 40 MB each · 180 MB total</span><input name="media" id="sellMedia" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/webm" multiple aria-describedby="mediaHint"><small id="mediaHint">Choose files from your phone. You can select more than one, or add more later. JPG, PNG, WebP, HEIC, MP4, MOV, and WebM are supported.</small></label>
+            <div class="sell-field-wide sell-media-preview" id="sellMediaPreview" aria-live="polite"></div>
+            <label class="checkbox-field sell-field-wide sell-consent"><input name="consent" type="checkbox" required> <span>I agree that the property team may contact me about this submission. I have permission to share these details and media. <a href="privacy.html">Privacy Policy</a>.</span></label>
+            <label class="form-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <p class="form-status" id="sellStatus" role="status" aria-live="polite"></p>
+          <button class="btn btn-dark form-submit" id="sellSubmit" type="submit">Send property details</button>
+        </form>
+      </section>
+
+      <aside class="sell-sidebar">
+        <section class="sell-process panel glass" aria-labelledby="sellProcessTitle">
+          <p class="eyebrow">What happens next</p>
+          <h2 id="sellProcessTitle">A person from our team will follow up</h2>
+          <ol>
+            <li><span>01</span><div><strong>We receive your enquiry</strong><p>Your information goes to the private property manager dashboard.</p></div></li>
+            <li><span>02</span><div><strong>We confirm the details</strong><p>The team contacts you to collect any missing information and discuss the property.</p></div></li>
+            <li><span>03</span><div><strong>You approve the listing</strong><p>Nothing appears on the public site from this form alone. The team prepares a separate listing with you.</p></div></li>
+          </ol>
+        </section>
+        <section class="sell-privacy panel glass" aria-labelledby="sellPrivacyTitle">
+          <h2 id="sellPrivacyTitle">Your information stays private</h2>
+          <p>Your contact details and uploaded files are for the property team to review. They are not published as part of this submission.</p>
+          <a href="index.html#contact">Questions? Contact us</a>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="footer-row"><p id="footerBrand" hidden></p><nav aria-label="Legal and site links"><a href="index.html">Home</a><a href="search.html">Search properties</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms and Conditions</a></nav></div></footer>
+  <script src="sell.js" defer></script>
+</body>
+</html>

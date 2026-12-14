@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Property manager sign in</title>
+  <meta name="description" content="Private property listings and viewing request dashboard.">
+  <meta name="theme-color" content="#8DB9F0">
+  <meta name="brand-title" content="Property manager | {name}">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="site.js"></script>
+</head>
+<body class="admin-page">
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="band admin-band">
+    <a class="site-brand" href="index.html" aria-label="Radhe Urban Realty home">
+      <img src="assets/radhe-urban-realty-logo.png" alt="" width="72" height="72">
+      <span class="site-brand-wordmark"><span class="site-brand-name">RADHE</span><span class="site-brand-sub">URBAN REALTY</span></span>
+      <span class="site-brand-divider" aria-hidden="true"></span>
+      <span class="site-brand-tagline">Your Trusted Property Associate & Consultant</span>
+    </a>
+    <div class="admin-band-row">
+      <div class="band-copy">
+        <p class="eyebrow">Private area</p>
+        <h1>Property manager</h1>
+      <p class="result-count">Listings, viewing requests, Sell submissions and real interest activity</p>
+      </div>
+      <a class="btn btn-glass" href="index.html">View public site</a>
+    </div>
+  </header>
+
+  <main id="main" class="admin-wrap">
+    <section class="admin-login panel glass" id="loginPanel" aria-labelledby="loginTitle">
+      <p class="eyebrow">Admin sign in</p>
+      <h2 id="loginTitle">Sign in to manage properties</h2>
+      <p>Only the configured administrator can access listings and visitor requests.</p>
+      <form id="loginForm">
+        <label class="form-field">Email<input type="email" name="email" autocomplete="username" required></label>
+        <label class="form-field">Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn btn-dark form-submit" type="submit">Sign in</button>
+        <p class="form-status" id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+      <p class="admin-login-help">Public visitor accounts are not used.</p>
+    </section>
+
+    <section class="admin-app" id="adminApp" hidden>
+      <div class="admin-toolbar panel glass">
+        <div><p class="eyebrow">Signed in as</p><p id="adminEmail" class="admin-email"></p></div>
+        <button class="btn btn-glass" id="logoutButton" type="button">Sign out</button>
+      </div>
+
+      <div class="admin-layout">
+        <nav class="admin-nav panel glass" aria-label="Dashboard sections">
+          <button type="button" class="admin-nav-link is-active" data-admin-view="overview">Overview</button>
+          <button type="button" class="admin-nav-link" data-admin-view="listings">Properties</button>
+          <button type="button" class="admin-nav-link" data-admin-view="inquiries">Viewing requests <span class="nav-count" id="newInquiryCount">0</span></button>
+          <button type="button" class="admin-nav-link" data-admin-view="sell">Sell <span class="nav-count" id="newSellCount">0</span></button>
+          <button type="button" class="admin-nav-link" data-admin-view="activity">Activity</button>
+          <button type="button" class="admin-nav-link" data-admin-view="settings">Account</button>
+        </nav>
+
+        <div class="admin-content">
+          <section class="admin-view" id="adminView-overview" data-admin-panel="overview" aria-labelledby="overviewTitle">
+            <div class="admin-section-head"><div><p class="eyebrow">Last 30 days</p><h2 id="overviewTitle">Overview</h2></div><button class="btn btn-glass" id="refreshDashboard" type="button">Refresh</button></div>
+            <div class="metric-grid">
+              <article class="metric-card panel glass"><p>Published properties</p><strong id="metricPublished">0</strong></article>
+              <article class="metric-card panel glass"><p>New viewing requests</p><strong id="metricNew">0</strong></article>
+              <article class="metric-card panel glass"><p>Property detail views</p><strong id="metricViews">0</strong><small>Recorded detail page views</small></article>
+              <article class="metric-card panel glass"><p>Viewing requests</p><strong id="metricRequests">0</strong><small>Submitted in the last 30 days</small></article>
+              <article class="metric-card panel glass metric-sell"><p>New Sell submissions</p><strong id="metricSellNew">0</strong><button class="text-button" type="button" data-open-view="sell">Review submissions</button></article>
+            </div>
+            <section class="panel glass table-panel" aria-labelledby="interestTitle">
+              <div class="panel-heading"><div><h3 id="interestTitle">Property interest</h3><p>Viewing requests divided by property detail views. Real activity only.</p></div></div>
+              <div class="table-scroll"><table class="data-table"><thead><tr><th>Property</th><th>Views</th><th>Requests</th><th>Interest rate</th></tr></thead><tbody id="interestRows"></tbody></table></div>
+              <p class="empty-inline" id="interestEmpty" hidden>No detail views or viewing requests have been recorded yet.</p>
+            </section>
+            <section class="panel glass activity-preview" aria-labelledby="recentActivityTitle"><div class="panel-heading"><h3 id="recentActivityTitle">Recent activity</h3><button class="text-button" type="button" data-open-view="activity">View all</button></div><ul class="activity-list" id="recentActivity"></ul><p class="empty-inline" id="recentActivityEmpty" hidden>No activity has been recorded yet.</p></section>
+          </section>
+
+          <section class="admin-view" id="adminView-listings" data-admin-panel="listings" aria-labelledby="listingsTitle" hidden>
+            <div class="admin-section-head"><div><p class="eyebrow">Manage inventory</p><h2 id="listingsTitle">Properties</h2></div><button class="btn btn-dark" id="newListingButton" type="button">Add property</button></div>
+            <section class="panel glass table-panel"><div class="table-scroll"><table class="data-table"><thead><tr><th>Property</th><th>Location</th><th>Type</th><th>Price</th><th>Status</th><th>Views / requests</th><th>Actions</th></tr></thead><tbody id="listingRows"></tbody></table></div><p class="empty-inline" id="listingEmpty" hidden>No properties yet. Add a real property to begin.</p></section>
+          </section>
+
+          <section class="admin-view" id="adminView-inquiries" data-admin-panel="inquiries" aria-labelledby="inquiriesTitle" hidden>
+            <div class="admin-section-head"><div><p class="eyebrow">Visitor follow-up</p><h2 id="inquiriesTitle">Viewing requests</h2></div><label class="filter-select">Show<select id="inquiryStatusFilter"><option value="">All requests</option><option value="new">New</option><option value="contacted">Contacted</option><option value="viewing_scheduled">Viewing scheduled</option><option value="completed">Completed</option><option value="closed">Closed</option></select></label></div>
+            <section class="panel glass table-panel"><div class="table-scroll"><table class="data-table"><thead><tr><th>Visitor</th><th>Property</th><th>Preferred time</th><th>Request</th><th>Status</th><th>WhatsApp alert</th><th>Actions</th></tr></thead><tbody id="inquiryRows"></tbody></table></div><p class="empty-inline" id="inquiryEmpty" hidden>No viewing requests yet.</p></section>
+          </section>
+
+          <section class="admin-view" id="adminView-sell" data-admin-panel="sell" aria-labelledby="sellSubmissionsTitle" hidden>
+            <div class="admin-section-head"><div><p class="eyebrow">Owner follow-up</p><h2 id="sellSubmissionsTitle">Sell submissions</h2><p class="admin-section-note">These enquiries stay private. Create a separate property listing only after the team has confirmed the details.</p></div><label class="filter-select">Show<select id="sellStatusFilter"><option value="">All submissions</option><option value="new">New</option><option value="contacted">Contacted</option><option value="follow_up">Follow up</option><option value="listed">Listed</option><option value="closed">Closed</option></select></label></div>
+            <section class="sell-submissions-list" id="sellSubmissionRows" aria-live="polite"></section>
+            <p class="empty-inline panel glass" id="sellSubmissionEmpty" hidden>No Sell submissions yet.</p>
+          </section>
+
+          <section class="admin-view" id="adminView-activity" data-admin-panel="activity" aria-labelledby="activityTitle" hidden>
+            <div class="admin-section-head"><div><p class="eyebrow">Audit trail</p><h2 id="activityTitle">Activity</h2></div></div>
+            <section class="panel glass"><ul class="activity-list activity-list-full" id="activityRows"></ul><p class="empty-inline" id="activityEmpty" hidden>No activity has been recorded yet.</p></section>
+          </section>
+
+          <section class="admin-view" id="adminView-settings" data-admin-panel="settings" aria-labelledby="settingsTitle" hidden>
+            <div class="admin-section-head"><div><p class="eyebrow">Account security</p><h2 id="settingsTitle">Change password</h2></div></div>
+            <form id="passwordForm" class="panel glass admin-form narrow-form">
+              <label class="form-field">Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+              <label class="form-field">New password<input name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="200" required><small>Use at least 12 characters.</small></label>
+              <button class="btn btn-dark" type="submit">Update password</button>
+              <p class="form-status" id="passwordMessage" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+    <p class="admin-toast" id="adminToast" role="status" aria-live="polite"></p>
+  </main>
+
+  <dialog class="listing-dialog panel glass" id="listingDialog" aria-labelledby="listingDialogTitle">
+    <form id="listingForm" enctype="multipart/form-data">
+      <div class="dialog-heading"><div><p class="eyebrow">Property details</p><h2 id="listingDialogTitle">Add property</h2></div><button class="icon-button" type="button" id="closeListingDialog" aria-label="Close">×</button></div>
+      <input type="hidden" name="id" id="listingId">
+      <input type="hidden" name="retainedPhotos" id="retainedPhotos">
+      <div class="form-grid">
+        <label class="form-field field-span-2">Listing title<input name="title" id="listingTitle" maxlength="180" required></label>
+        <label class="form-field">Property type<select name="category" id="listingCategory" required><option value="home">Home or apartment</option><option value="commercial">Commercial</option><option value="plot">Plot</option><option value="agricultural">Agricultural land</option></select></label>
+        <label class="form-field">Listing type<select name="listingType" id="listingType" required><option value="sale">For sale</option><option value="rent">For rent</option></select></label>
+        <label class="form-field">Price in rupees<input name="price" id="listingPrice" type="number" min="1" step="1" inputmode="numeric" required></label>
+        <label class="form-field">Status<select name="status" id="listingStatus" required><option value="draft">Draft</option><option value="published">Published</option><option value="sold">Sold</option><option value="rented">Rented</option><option value="unavailable">Unavailable</option></select></label>
+        <label class="form-field field-span-2">Full street address<input name="address" id="listingAddress" maxlength="300" required></label>
+        <label class="form-field">Locality<input name="locality" id="listingLocality" maxlength="120"></label>
+        <label class="form-field">City<input name="city" id="listingCity" maxlength="120" required></label>
+        <label class="form-field">State<input name="state" id="listingState" maxlength="120" required></label>
+        <label class="form-field">PIN code<input name="pincode" id="listingPincode" inputmode="numeric" maxlength="6"></label>
+        <label class="form-field home-field">Bedrooms<input name="bedrooms" id="listingBedrooms" type="number" min="0" max="50" step="1"></label>
+        <label class="form-field home-field">Bathrooms<input name="bathrooms" id="listingBathrooms" type="number" min="0" max="50" step="1"></label>
+        <label class="form-field">Area (sq ft)<input name="areaSqft" id="listingArea" type="number" min="1" step="1"></label>
+        <label class="form-field commercial-field" hidden>Commercial subtype<input name="commercialSubtype" id="listingCommercialSubtype" maxlength="120" placeholder="Office, shop, warehouse"></label>
+        <label class="form-field plot-field" hidden><span id="plotDimensionsLabel">Plot dimensions</span><input name="plotDimensions" id="listingPlotDimensions" maxlength="120" placeholder="Width × depth, in feet"></label>
+        <label class="form-field home-field field-span-2">Furnishing<input name="furnishing" id="listingFurnishing" maxlength="60" placeholder="Unfurnished, semi-furnished, furnished"></label>
+        <label class="form-field field-span-2">Description<textarea name="description" id="listingDescription" rows="5" maxlength="12000"></textarea></label>
+        <label class="form-field field-span-2">Property photographs <span class="field-optional">Up to 8 JPEG, PNG, or WebP images, 8 MB each</span><input name="photos" id="listingPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <label class="form-field field-span-2">Photo description for accessibility<input name="photoAlt" id="listingPhotoAlt" maxlength="180" placeholder="Describe the exterior or room shown"></label>
+        <div class="field-span-2 photo-preview" id="photoPreview" aria-live="polite"></div>
+        <label class="checkbox-field field-span-2"><input name="featured" id="listingFeatured" type="checkbox" value="true"> Feature this listing on the homepage</label>
+      </div>
+      <p class="form-status" id="listingFormMessage" role="status" aria-live="polite"></p>
+      <div class="dialog-actions"><button class="btn btn-glass" type="button" id="cancelListingDialog">Cancel</button><button class="btn btn-dark" type="submit" id="saveListingButton">Save property</button></div>
+    </form>
+  </dialog>
+
+  <footer class="footer"><div class="footer-row"><p id="footerBrand" hidden></p><nav aria-label="Legal and site links"><a href="index.html">Home</a><a href="search.html">Search properties</a><a href="sell.html">Sell a property</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms and Conditions</a></nav></div></footer>
+  <script src="admin.js" defer></script>
+</body>
+</html>
