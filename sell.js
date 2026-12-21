@@ -2,6 +2,15 @@
   "use strict";
 
   var form = document.getElementById("sellForm");
+  var heading = document.getElementById("sellFormHeading");
+  var steps = document.getElementById("sellSteps");
+  var panels = form.querySelectorAll("[data-sell-step]");
+  var navigation = document.querySelectorAll("[data-go-step]");
+  var contactReview = document.getElementById("sellContactReview");
+  var propertyReview = document.getElementById("sellPropertyReview");
+  var success = document.getElementById("sellSuccess");
+  var currentStep = 0;
+  var sending = false;
   var mediaInput = document.getElementById("sellMedia");
   var preview = document.getElementById("sellMediaPreview");
   var status = document.getElementById("sellStatus");
@@ -20,8 +29,98 @@
   function setStatus(message, kind) {
     status.textContent = message || "";
     status.classList.toggle("is-error", kind === "error");
-    status.classList.toggle("is-success", kind === "success");
+    if (message) status.scrollIntoView({ block: "nearest" });
   }
+
+  function reviewRow(list, label, value) {
+    if (!value) return;
+    var row = document.createElement("div");
+    var term = document.createElement("dt");
+    var detail = document.createElement("dd");
+    term.textContent = label;
+    detail.textContent = value;
+    row.append(term, detail);
+    list.appendChild(row);
+  }
+
+  function buildReview() {
+    var fields = form.elements;
+    function value(name) { return fields.namedItem(name).value.trim(); }
+    contactReview.replaceChildren();
+    propertyReview.replaceChildren();
+    reviewRow(contactReview, "Name", value("name"));
+    reviewRow(contactReview, "Phone number", value("phone"));
+    reviewRow(contactReview, "Email", value("email"));
+    reviewRow(propertyReview, "Property type", fields.category.selectedOptions[0].text);
+    reviewRow(propertyReview, "Property title", value("propertyTitle"));
+    reviewRow(propertyReview, "Location", [value("locality"), value("city"), value("state")].filter(Boolean).join(", "));
+    var price = value("askingPrice");
+    var area = value("areaSqft");
+    if (price) reviewRow(propertyReview, "Expected price", window.Realty.format.inr(Number(price)));
+    if (area) reviewRow(propertyReview, "Area", window.Realty.format.number(Number(area)) + " sq ft");
+    reviewRow(propertyReview, "Description", value("description"));
+    reviewRow(propertyReview, "Photos and videos", selectedFiles.map(function (file) { return file.name; }).join(", "));
+  }
+
+  function updateNavigation() {
+    navigation.forEach(function (button) {
+      var target = Number(button.dataset.goStep);
+      button.disabled = sending || target >= currentStep;
+      if (target === currentStep && steps.contains(button)) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    submitButton.disabled = sending;
+    form.elements.consent.disabled = sending;
+  }
+
+  function showStep(index) {
+    if (index === panels.length - 1) buildReview();
+    preview.querySelectorAll("video").forEach(function (video) { video.pause(); });
+    currentStep = index;
+    panels.forEach(function (panel, i) { panel.hidden = i !== index; });
+    updateNavigation();
+    setStatus("");
+    var title = panels[index].querySelector("h3");
+    title.focus({ preventScroll: true });
+    if (window.matchMedia("(max-width: 720px)").matches || steps.getBoundingClientRect().top < 0 || title.getBoundingClientRect().bottom > window.innerHeight - 100) {
+      steps.scrollIntoView({ block: "start" });
+    }
+  }
+
+  navigation.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var target = Number(button.dataset.goStep);
+      if (target < currentStep && !sending) showStep(target);
+    });
+  });
+  updateNavigation();
+
+  function validateStep(index) {
+    var fields = panels[index].querySelectorAll("input, select, textarea");
+    for (var i = 0; i < fields.length; i++) {
+      var field = fields[i];
+      var value = field.value.trim();
+      field.setCustomValidity("");
+      if (field.required && field.value && !value) {
+        field.setCustomValidity("Please fill in this field.");
+      } else if (field.name === "phone" && value && !/^\d{10,15}$/.test(value.replace(/\D/g, ""))) {
+        field.setCustomValidity("Enter a phone number with 10 to 15 digits.");
+      } else if (field.name === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        field.setCustomValidity("Enter a valid email address or leave this field blank.");
+      }
+      if (field.validity.valid) continue;
+      if (index !== currentStep) showStep(index);
+      field.scrollIntoView({ block: "center" });
+      field.reportValidity();
+      return false;
+    }
+    return true;
+  }
+
+  form.addEventListener("input", function (event) {
+    if (event.target.validity && event.target.validity.customError) event.target.setCustomValidity("");
+  });
+
   function readableSize(bytes) {
     return bytes >= 1024 * 1024 ? (bytes / (1024 * 1024)).toFixed(bytes >= 10 * 1024 * 1024 ? 0 : 1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
   }
@@ -35,9 +134,14 @@
     objectUrls = [];
   }
   function syncFiles() {
-    var transfer = new DataTransfer();
-    selectedFiles.forEach(function (file) { transfer.items.add(file); });
-    mediaInput.files = transfer.files;
+    try {
+      var transfer = new DataTransfer();
+      selectedFiles.forEach(function (file) { transfer.items.add(file); });
+      mediaInput.files = transfer.files;
+    } catch (_) {
+      // Some mobile browsers cannot assign FileList. We submit selectedFiles directly.
+      mediaInput.value = "";
+    }
   }
   function renderPreview() {
     releaseUrls();
@@ -107,25 +211,53 @@
     setStatus(issue, issue ? "error" : "");
   });
 
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
+  async function sendEnquiry() {
     var formData = new FormData(form);
-    submitButton.disabled = true;
+    formData.delete("media");
+    selectedFiles.forEach(function (file) { formData.append("media", file); });
+    sending = true;
+    updateNavigation();
     setStatus("Sending your property details…", "");
     try {
       var response = await fetch("/api/sell", { method: "POST", body: formData, headers: { Accept: "application/json" } });
       var result = await response.json().catch(function () { return {}; });
-      if (!response.ok) throw new Error(result.error || "Your submission could not be sent. Please try again.");
-      form.reset();
-      selectedFiles = [];
-      syncFiles();
-      renderPreview();
-      setStatus(result.message || "Thank you. The property team will contact you to confirm the details.", "success");
-    } catch (error) {
-      setStatus(error.message || "Your submission could not be sent. Please try again.", "error");
+      if (!response.ok || !result.ok) {
+        setStatus(result.error || "Your submission could not be sent. Please try again.", "error");
+        return;
+      }
+    } catch (_) {
+      setStatus("Check your connection and try sending your details again.", "error");
+      return;
     } finally {
-      submitButton.disabled = false;
+      sending = false;
+      updateNavigation();
     }
+    form.reset();
+    selectedFiles = [];
+    renderPreview();
+    contactReview.replaceChildren();
+    propertyReview.replaceChildren();
+    form.hidden = heading.hidden = steps.hidden = true;
+    document.getElementById("sellSuccessMessage").textContent = result.message || "The property team will contact you to confirm your details.";
+    success.hidden = false;
+    success.focus({ preventScroll: true });
+    success.scrollIntoView({ block: "center" });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (sending || form.hidden) return;
+    // Enter may trigger the first submit button even when its step is hidden.
+    for (var i = 0; i <= currentStep; i++) {
+      if (!validateStep(i)) return;
+    }
+    if (currentStep < panels.length - 1) showStep(currentStep + 1);
+    else sendEnquiry();
+  });
+
+  document.getElementById("sellAgain").addEventListener("click", function () {
+    success.hidden = true;
+    form.hidden = heading.hidden = steps.hidden = false;
+    showStep(0);
   });
 })();

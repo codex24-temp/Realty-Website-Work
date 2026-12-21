@@ -196,7 +196,8 @@ app.use(helmet({
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
-      imgSrc: ["'self'", "data:", "https:"],
+      imgSrc: ["'self'", "data:", "https:", "blob:"],
+      mediaSrc: ["'self'", "blob:"],
       objectSrc: ["'none'"],
       scriptSrc: ["'self'"],
       styleSrc: ["'self'", "https://fonts.googleapis.com"],
@@ -230,6 +231,7 @@ const publicFiles = new Map([
   ["/sell.html", "sell.html"],
   ["/privacy.html", "privacy.html"], ["/terms.html", "terms.html"],
   ["/assets/radhe-urban-realty-logo.png", "assets/radhe-urban-realty-logo.png"],
+  ["/videos/hero.mp4", "videos/hero.mp4"],
   ["/styles.css", "styles.css"], ["/site.js", "site.js"], ["/config.js", "config.js"],
   ["/home.js", "home.js"], ["/search-page.js", "search-page.js"],
   ["/property.js", "property.js"], ["/sell.js", "sell.js"], ["/admin.js", "admin.js"], ["/favicon.svg", "favicon.svg"]

@@ -45,11 +45,14 @@ window.REALTY_CONFIG = {
 
   /* ---- Contact (public) ----------------------------------------------------------------------- */
 
+  /* Public contact person shown near the contact links. */
+  contactName: "Alok Choudhary (Radhe)",
+
   /* Number visitors call. Include the country code, for example "+91 ..." */
-  phone: "",
+  phone: "+91 9993592316",
 
   /* WhatsApp number visitors message. Include the country code. Digits are used to build the chat link. */
-  whatsapp: "",
+  whatsapp: "+91 9993592316",
 
 
   /* ---- Legal details for the Privacy Policy and Terms and Conditions pages ---------------------- */

@@ -30,87 +30,139 @@
     </ul>
   </nav>
 
-  <header class="band sell-band">
-    <nav class="topbar sell-deal-nav" aria-label="Property actions">
-      <a class="site-brand" href="index.html" aria-label="Radhe Urban Realty home">
-        <img src="assets/radhe-urban-realty-logo.png" alt="" width="72" height="72">
-        <span class="site-brand-wordmark"><span class="site-brand-name">RADHE</span><span class="site-brand-sub">URBAN REALTY</span></span>
-        <span class="site-brand-divider" aria-hidden="true"></span>
-        <span class="site-brand-tagline">Your Trusted Property Associate & Consultant</span>
-      </a>
-      <a class="mode mode-buy glass" href="search.html?for=sale"><span>Buy</span></a>
-      <a class="mode mode-sell glass" href="sell.html" aria-current="page"><span>Sell</span></a>
-      <a class="mode mode-rent glass" href="search.html?for=rent"><span>Rent</span></a>
-    </nav>
-    <div class="band-copy">
-      <p class="eyebrow">For property owners</p>
-      <h1>Tell us about your property</h1>
-      <p class="result-count">Share the basics. Our team will contact you to verify the details before preparing a listing.</p>
-    </div>
-  </header>
+  <div class="sell-viewport">
+    <header class="band sell-band">
+      <div class="sell-header">
+        <a class="site-brand" href="index.html" aria-label="Radhe Urban Realty home">
+          <img src="assets/radhe-urban-realty-logo.png" alt="" width="72" height="72">
+          <span class="site-brand-wordmark"><span class="site-brand-name">RADHE</span><span class="site-brand-sub">URBAN REALTY</span></span>
+          <span class="site-brand-divider" aria-hidden="true"></span>
+          <span class="site-brand-tagline">Your Trusted Property Associate <span>&amp; Consultant</span></span>
+        </a>
+        <div class="band-copy">
+          <p class="eyebrow">For property owners</p>
+          <h1>Tell us about your property</h1>
+          <p class="result-count">Share the basics. Our team will contact you to verify the details before preparing a listing.</p>
+        </div>
+        <nav class="sell-deal-nav" aria-label="Property actions">
+          <a class="mode mode-buy glass" href="search.html?for=sale">Buy</a>
+          <a class="mode mode-sell glass" href="sell.html" aria-current="page">Sell</a>
+          <a class="mode mode-rent glass" href="search.html?for=rent">Rent</a>
+        </nav>
+      </div>
+    </header>
 
-  <main id="main" class="sell-wrap">
-    <p class="sell-brokerage glass">
-      <strong class="sell-brokerage-rate">1%</strong>
-      <span class="sell-brokerage-label">Brokerage for<br>property resellers</span>
-    </p>
-    <div class="sell-layout">
-      <section class="sell-form-panel panel glass" aria-labelledby="sellFormTitle">
-        <div class="sell-form-heading">
+    <main id="main" class="sell-wrap">
+      <ol class="sell-steps" id="sellSteps" aria-label="Property enquiry progress">
+        <li><button type="button" data-go-step="0" aria-current="step" disabled><span>1</span>Your contact details</button></li>
+        <li><button type="button" data-go-step="1" disabled><span>2</span>Property details</button></li>
+        <li><button type="button" data-go-step="2" disabled><span>3</span>Review &amp; submit</button></li>
+      </ol>
+
+      <div class="sell-form-panel panel glass">
+        <div class="sell-form-heading" id="sellFormHeading">
           <p class="eyebrow">Property enquiry</p>
           <h2 id="sellFormTitle">Submit your details</h2>
           <p>Required fields are marked with an asterisk. You can share more information with the team later.</p>
         </div>
-        <form id="sellForm" enctype="multipart/form-data" novalidate>
-          <div class="sell-fields">
-            <div class="sell-form-section sell-field-wide"><span>01</span><h3>Your contact details</h3></div>
+        <form id="sellForm" aria-labelledby="sellFormTitle" method="post" action="/api/sell" enctype="multipart/form-data" novalidate>
+          <section class="sell-fields" data-sell-step="0" aria-labelledby="contactStepTitle">
+            <div class="sell-form-section sell-field-wide"><span aria-hidden="true">01</span><h3 id="contactStepTitle" tabindex="-1">Your contact details</h3></div>
             <label class="form-field"><span class="form-label">Your name <span class="required-marker" aria-hidden="true">*</span></span><input name="name" autocomplete="name" maxlength="120" required></label>
             <label class="form-field"><span class="form-label">Phone number <span class="required-marker" aria-hidden="true">*</span></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="e.g. +91 98765 43210" required></label>
             <label class="form-field"><span class="form-label">Email <span class="field-optional">Optional</span></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
 
-            <div class="sell-form-section sell-field-wide"><span>02</span><h3>Property details</h3></div>
-            <label class="form-field"><span class="form-label">Property type <span class="required-marker" aria-hidden="true">*</span></span><select name="category" required><option value="">Choose a type</option><option value="home">Home or apartment</option><option value="commercial">Commercial property</option><option value="plot">Plot</option><option value="agricultural">Agricultural land</option></select></label>
-            <label class="form-field sell-field-wide"><span class="form-label">Property title or short name <span class="required-marker" aria-hidden="true">*</span></span><input name="propertyTitle" maxlength="180" placeholder="e.g. 2-bedroom home in Indore" required></label>
-            <label class="form-field"><span class="form-label">Expected price in rupees <span class="field-optional">Optional</span></span><input name="askingPrice" type="number" inputmode="numeric" min="1" step="1" placeholder="₹"></label>
-            <label class="form-field"><span class="form-label">Area in sq ft <span class="field-optional">Optional</span></span><input name="areaSqft" type="number" inputmode="numeric" min="1" step="1"></label>
+            <div class="sell-actions sell-field-wide">
+              <button class="btn btn-dark" type="submit">Continue to property details
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="sell-fields" data-sell-step="1" aria-labelledby="propertyStepTitle" hidden>
+            <div class="sell-form-section sell-field-wide"><span aria-hidden="true">02</span><h3 id="propertyStepTitle" tabindex="-1">Property details</h3></div>
+            <label class="form-field"><span class="form-label">Property type <span class="required-marker" aria-hidden="true">*</span></span>
+              <select name="category" required>
+                <option value="">Choose a type</option>
+                <option value="home">Home or apartment</option>
+                <option value="commercial">Commercial property</option>
+                <option value="plot">Plot</option>
+                <option value="agricultural">Agricultural land</option>
+              </select>
+            </label>
+            <label class="form-field"><span class="form-label">Property title or short name <span class="required-marker" aria-hidden="true">*</span></span><input name="propertyTitle" maxlength="180" placeholder="e.g. 2-bedroom home in Indore" required></label>
+            <label class="form-field"><span class="form-label">Expected price in rupees <span class="field-optional">Optional</span></span><input name="askingPrice" type="number" inputmode="numeric" min="1" max="1000000000000" step="1" placeholder="₹"></label>
+            <label class="form-field"><span class="form-label">Area in sq ft <span class="field-optional">Optional</span></span><input name="areaSqft" type="number" inputmode="numeric" min="1" max="100000000" step="1"></label>
             <label class="form-field sell-field-wide"><span class="form-label">More about the property <span class="field-optional">Optional</span></span><textarea name="description" rows="4" maxlength="3000" placeholder="Rooms, access, nearby landmarks, or other useful details."></textarea></label>
 
-            <div class="sell-form-section sell-field-wide"><span>03</span><h3>Property location</h3></div>
+            <h4 class="sell-subheading sell-field-wide">Property location</h4>
             <label class="form-field sell-field-wide"><span class="form-label">Locality <span class="field-optional">Optional</span></span><input name="locality" maxlength="120" autocomplete="address-level3"></label>
             <label class="form-field"><span class="form-label">City <span class="required-marker" aria-hidden="true">*</span></span><input name="city" maxlength="120" autocomplete="address-level2" required></label>
             <label class="form-field"><span class="form-label">State <span class="required-marker" aria-hidden="true">*</span></span><input name="state" maxlength="120" autocomplete="address-level1" required></label>
 
-            <div class="sell-form-section sell-field-wide"><span>04</span><h3>Photos and permission</h3></div>
-            <label class="form-field sell-field-wide sell-upload-field"><span class="form-label">Photos and videos <span class="field-optional">Optional</span></span><span class="sell-file-limit">Up to 12 files · 40 MB each · 180 MB total</span><input name="media" id="sellMedia" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/webm" multiple aria-describedby="mediaHint"><small id="mediaHint">Choose files from your phone. You can select more than one, or add more later. JPG, PNG, WebP, HEIC, MP4, MOV, and WebM are supported.</small></label>
+            <label class="form-field sell-field-wide sell-upload-field"><span class="form-label">Photos and videos <span class="field-optional">Optional</span></span><span class="sell-file-limit">Up to 12 files · 40 MB each · 180 MB total</span><input name="media" id="sellMedia" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/webm" multiple aria-describedby="mediaHint"><small id="mediaHint">You can add files in batches. JPG, PNG, WebP, HEIC, HEIF, MP4, MOV and WebM are supported.</small></label>
             <div class="sell-field-wide sell-media-preview" id="sellMediaPreview" aria-live="polite"></div>
-            <label class="checkbox-field sell-field-wide sell-consent"><input name="consent" type="checkbox" required> <span>I agree that the property team may contact me about this submission. I have permission to share these details and media. <a href="privacy.html">Privacy Policy</a>.</span></label>
-            <label class="form-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
-          </div>
+            <div class="sell-actions sell-field-wide">
+              <button type="button" class="btn btn-glass" data-go-step="0">Back</button>
+              <button class="btn btn-dark" type="submit">Continue to review
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="sell-fields" data-sell-step="2" aria-labelledby="reviewStepTitle" hidden>
+            <div class="sell-form-section sell-field-wide"><span aria-hidden="true">03</span><h3 id="reviewStepTitle" tabindex="-1">Review &amp; submit</h3></div>
+            <div class="sell-review sell-field-wide">
+              <h4>Your contact details</h4>
+              <button type="button" data-go-step="0" aria-label="Edit contact details">Edit</button>
+              <dl id="sellContactReview"></dl>
+            </div>
+            <div class="sell-review sell-field-wide">
+              <h4>Property details</h4>
+              <button type="button" data-go-step="1" aria-label="Edit property details">Edit</button>
+              <dl id="sellPropertyReview"></dl>
+            </div>
+            <p class="sell-privacy sell-field-wide" id="sellPrivacyNote">
+              The team will review your details and files privately. You’ll approve the listing before it goes public.
+              <a href="privacy.html" target="_blank" rel="noopener" aria-label="Privacy Policy (opens in a new tab)">Privacy Policy</a>
+            </p>
+            <label class="checkbox-field sell-field-wide sell-consent">
+              <input name="consent" type="checkbox" aria-describedby="sellPrivacyNote" required>
+              <span>I agree that the property team may contact me about this submission. I have permission to share these details and media. <span class="required-marker" aria-hidden="true">*</span></span>
+            </label>
+            <div class="sell-actions sell-field-wide">
+              <button type="button" class="btn btn-glass" data-go-step="1">Back</button>
+              <button class="btn btn-dark" id="sellSubmit" type="submit">Send property details</button>
+            </div>
+          </section>
+          <label class="form-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
           <p class="form-status" id="sellStatus" role="status" aria-live="polite"></p>
-          <button class="btn btn-dark form-submit" id="sellSubmit" type="submit">Send property details</button>
         </form>
-      </section>
+        <section id="sellSuccess" class="sell-success" aria-labelledby="sellSuccessTitle" tabindex="-1" hidden>
+          <p class="eyebrow">Property enquiry</p>
+          <h2 id="sellSuccessTitle">We’ve received your details</h2>
+          <p id="sellSuccessMessage">Our team will contact you to confirm the details before anything is listed.</p>
+          <button class="btn btn-dark" type="button" id="sellAgain">Send another property</button>
+        </section>
+      </div>
 
-      <aside class="sell-sidebar">
-        <section class="sell-process panel glass" aria-labelledby="sellProcessTitle">
-          <p class="eyebrow">What happens next</p>
-          <h2 id="sellProcessTitle">A person from our team will follow up</h2>
-          <ol>
-            <li><span>01</span><div><strong>We receive your enquiry</strong><p>Your information goes to the private property manager dashboard.</p></div></li>
-            <li><span>02</span><div><strong>We confirm the details</strong><p>The team contacts you to collect any missing information and discuss the property.</p></div></li>
-            <li><span>03</span><div><strong>You approve the listing</strong><p>Nothing appears on the public site from this form alone. The team prepares a separate listing with you.</p></div></li>
-          </ol>
-        </section>
-        <section class="sell-privacy panel glass" aria-labelledby="sellPrivacyTitle">
-          <h2 id="sellPrivacyTitle">Your information stays private</h2>
-          <p>Your contact details and uploaded files are for the property team to review. They are not published as part of this submission.</p>
-          <a href="index.html#contact">Questions? Contact us</a>
-        </section>
+      <p class="sell-brokerage glass">
+        <strong class="sell-brokerage-rate">1%</strong>
+        <span class="sell-brokerage-label">Brokerage for<br>property resellers</span>
+      </p>
+      <aside class="sell-process panel glass" aria-labelledby="sellProcessTitle">
+        <p class="eyebrow">What happens next</p>
+        <h2 id="sellProcessTitle">A person from our team will follow up</h2>
+        <ol>
+          <li><span aria-hidden="true">01</span><div><strong>We receive your enquiry</strong><p>Your information goes to the private property manager dashboard.</p></div></li>
+          <li><span aria-hidden="true">02</span><div><strong>We confirm the details</strong><p>The team contacts you to collect any missing information and discuss the property.</p></div></li>
+          <li><span aria-hidden="true">03</span><div><strong>You approve the listing</strong></div></li>
+        </ol>
       </aside>
-    </div>
-  </main>
+    </main>
 
-  <footer class="footer"><div class="footer-row"><p id="footerBrand" hidden></p><nav aria-label="Legal and site links"><a href="index.html">Home</a><a href="search.html">Search properties</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms and Conditions</a></nav></div></footer>
+    <footer class="footer"><div class="footer-row"><p id="footerBrand" hidden></p><nav aria-label="Legal and site links"><a href="index.html">Home</a><a href="search.html">Search properties</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms and Conditions</a></nav></div></footer>
+  </div>
   <script src="sell.js" defer></script>
 </body>
 </html>

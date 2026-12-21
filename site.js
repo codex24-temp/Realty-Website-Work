@@ -348,8 +348,14 @@
     var call = document.getElementById("callBtn");
     var wa = document.getElementById("waBtn");
     var num = document.getElementById("contactNumber");
+    var person = document.getElementById("contactPerson");
     var none = document.getElementById("contactEmpty");
     if (!call && !wa) return;
+
+    if (person && String(config().contactName || "").trim()) {
+      person.textContent = "Contact: " + String(config().contactName).trim();
+      person.hidden = false;
+    }
 
     var any = false;
     var tel = telHref();

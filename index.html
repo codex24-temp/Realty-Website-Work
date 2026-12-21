@@ -63,7 +63,12 @@
 <main id="main">
 
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-media" id="heroMedia" aria-hidden="true"></div>
+    <div class="hero-media" id="heroMedia" aria-hidden="true">
+      <!-- To add a poster later, put poster="/videos/hero.jpg" on the video below. -->
+      <video class="hero-video" autoplay muted loop playsinline preload="metadata">
+        <source src="/videos/hero.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+      </video>
+    </div>
 
     <form class="topbar" id="searchForm" action="search.html" method="get" role="search" aria-label="Search properties">
       <a class="site-brand" href="index.html" aria-label="Radhe Urban Realty home">
@@ -123,35 +128,85 @@
     </form>
 
     <div class="hero-copy">
-      <p class="eyebrow">Property in Indore</p>
-      <h1 id="hero-title">Homes, plots, agricultural land and commercial properties in India</h1>
-      <p class="hero-lede">Browse homes, agricultural land, commercial spaces and plots for sale or rent. Own a property? Send us the details and our team will contact you.</p>
+      <h1 id="hero-title">
+        <span class="hero-name">Radhe</span>
+        <span class="hero-subtitle">Urban Realty</span>
+      </h1>
+
+      <!-- Alternative taglines
+        Property resellers pay 1% brokerage.
+        A 1% brokerage model for property resellers.
+        For property resellers, brokerage is 1%.
+      -->
+      <p class="hero-tagline"><span class="hero-rate">1%</span> Brokerage for Property Resellers.</p>
+
+      <div class="hero-bottom">
+        <!-- Hero stats: edit these three items together. -->
+        <ul class="hero-stats">
+          <li>BUY</li>
+          <li>SELL</li>
+          <li>INVEST</li>
+        </ul>
+        <p class="hero-lede">
+          <span>● &nbsp Luxurious Homes & Apartments &nbsp &nbsp &nbsp &nbsp ● &nbsp Plots &nbsp &nbsp &nbsp &nbsp ● &nbsp Commercial offices & shops</span>
+
+          <span>● &nbsp Farmhouses & Farmlands for sale or rent.</span>
+        </p>
+      </div>
     </div>
+  </section>
 
-    <div class="hero-bottom">
-      <section class="finder panel glass" aria-labelledby="finder-title">
-        <h2 class="panel-title" id="finder-title">Find a property</h2>
-        <form class="finder-form" action="search.html" method="get" role="search" aria-label="Search by keyword or listing ID">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-          <input type="text" name="q" placeholder="City, locality or listing ID" aria-label="City, locality or listing ID" autocomplete="off" enterkeyhint="search">
-          <input type="hidden" name="for" id="forPanel" value="sale">
-          <button class="finder-go" type="submit" aria-label="Search">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  <section class="section" id="bp-best" aria-labelledby="bp-title" aria-roledescription="carousel" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="bp-title">Best Properties</h2>
+        <p>Explore the collection. Turn a card over for property details.</p>
+      </div>
+
+      <div class="bp-stage">
+        <div id="bp-deck" tabindex="0" role="group" aria-label="Property cards" aria-describedby="bp-help"></div>
+        <p id="bp-help" class="bp-sr">Use the left and right arrows to browse. Press Enter or Space to turn the card over, or Escape to return.</p>
+        <div class="bp-controls" hidden>
+          <button class="bp-prev" type="button" aria-label="Previous property" aria-controls="bp-deck">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
           </button>
-        </form>
-        <div class="chips">
-          <a class="chip" href="search.html?type=home">Homes and apartments</a>
-          <a class="chip" href="search.html?type=commercial">Commercial</a>
-          <a class="chip" href="search.html?type=plot">Plots</a>
-          <a class="chip" href="search.html?type=agricultural">Agricultural land</a>
+          <div class="bp-dots" role="group" aria-label="Choose a property"></div>
+          <button class="bp-next" type="button" aria-label="Next property" aria-controls="bp-deck">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
         </div>
-      </section>
+        <span class="bp-sr" id="bp-status" aria-live="off" aria-atomic="true"></span>
+      </div>
 
-      <aside class="feature panel glass" id="feature" aria-label="Featured property">
-        <h2 class="feature-title">No properties are listed yet</h2>
-        <p class="empty-text">Published properties will appear here.</p>
-        <a class="btn btn-dark" href="search.html">Search properties</a>
-      </aside>
+      <template id="bp-template">
+        <div class="bp-card" role="group" aria-roledescription="slide">
+          <div class="bp-turn">
+            <button class="bp-front" type="button">
+              <span class="bp-kind"></span>
+              <span class="bp-name"></span>
+              <span class="bp-location"></span>
+              <span class="bp-summary">
+                <span class="bp-details">Details
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>
+                </span>
+              </span>
+            </button>
+            <div class="bp-sheet" aria-hidden="true" inert>
+              <div class="bp-head">
+                <h3></h3>
+                <button type="button" class="bp-back">
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                  Back
+                </button>
+              </div>
+              <dl class="bp-data"></dl>
+              <a class="btn btn-dark bp-view">View property
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </template>
     </div>
   </section>
 
@@ -181,6 +236,7 @@
             <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
             <span>WhatsApp</span>
           </a>
+          <p class="contact-number" id="contactPerson" hidden></p>
           <p class="contact-number" id="contactNumber" hidden></p>
           <p class="contact-empty" id="contactEmpty">Contact details are not available yet.</p>
         </div>

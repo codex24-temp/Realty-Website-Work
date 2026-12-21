@@ -152,7 +152,7 @@
     button.disabled = true;
     setStatus(status, "Sending your viewing request…", "");
     try {
-      var response = await fetch("/api/inquiries", { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      var response = await fetch("/api/inquiries", { method: "POST", body: new URLSearchParams(new FormData(form)), headers: { Accept: "application/json" } });
       var result = await response.json();
       if (!response.ok) throw new Error(result.error || "The request could not be sent. Please try again.");
       form.reset();
