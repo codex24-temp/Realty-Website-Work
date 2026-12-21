@@ -87,6 +87,10 @@
     select(photos[0], thumbs.firstElementChild);
   }
   function render(listing) {
+    if (/^demo-[0-9]+$/.test(listing.id)) {
+      $("viewingForm").hidden = true;
+      document.querySelector("#viewing .form-intro").textContent = "This is a fictional demonstration listing. Viewing requests are unavailable.";
+    }
     activeListing = listing;
     var categoryLabels = { home: "Home or apartment", commercial: "Commercial", plot: "Plot", agricultural: "Agricultural land" };
     var transaction = listing.listingType === "rent" ? "For rent" : "For sale";

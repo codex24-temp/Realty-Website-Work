@@ -139,6 +139,7 @@ function bootstrapAdminFromEnvironment() {
   console.info("Created the single admin account from the first-startup environment values. Remove them from .env now.");
 }
 bootstrapAdminFromEnvironment();
+require("./scripts/seed-demo-listings")(db, ROOT);
 
 class SQLiteSessionStore extends session.Store {
   constructor(database) {
@@ -236,6 +237,10 @@ const publicFiles = new Map([
   ["/home.js", "home.js"], ["/search-page.js", "search-page.js"],
   ["/property.js", "property.js"], ["/sell.js", "sell.js"], ["/admin.js", "admin.js"], ["/favicon.svg", "favicon.svg"]
 ]);
+
+app.use("/demo-photos", express.static(path.join(ROOT, "demo-photos"), {
+  dotfiles: "deny", index: false, fallthrough: false, maxAge: "7d"
+}));
 
 app.use("/uploads", express.static(UPLOAD_DIRECTORY, {
   dotfiles: "deny", fallthrough: false, index: false, maxAge: PRODUCTION ? "7d" : 0,
@@ -614,6 +619,7 @@ app.post("/api/inquiries", inquiryLimiter, async (request, response, next) => {
   try {
     if (cleanText(request.body.website, 200)) return response.status(202).json({ ok: true });
     const listingId = cleanText(request.body.listingId, 80);
+    if (/^demo-\d+$/.test(listingId)) return response.status(400).json({ error: "This is a demonstration property and cannot be viewed." });
     const listing = db.prepare("SELECT id, title FROM listings WHERE id = ? AND status = 'published' AND archived_at IS NULL").get(listingId);
     if (!listing) return response.status(404).json({ error: "This property is no longer available." });
 
