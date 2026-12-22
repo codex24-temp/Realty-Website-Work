@@ -137,13 +137,29 @@
   }
 
   // Best Properties uses the same validated response and links as Latest properties.
-  bpInit(valid);
+  try {
+    const featured = [];
+    let offset = 0;
+    while (true) {
+      const response = await fetch("/api/listings?featured=1&limit=100&offset=" + offset);
+      if (!response.ok) throw new Error("Featured listings unavailable.");
+      const payload = await response.json();
+      if (!Array.isArray(payload.items) || !payload.items.length) break;
+      featured.push(...payload.items);
+      offset += payload.items.length;
+      if (offset >= payload.total) break;
+    }
+    bpInit(featured.filter(l => l && l.id != null && l.title && typeof l.price === "number"));
+  } catch (_) {
+    bpInit(valid);
+  }
 
   function bpInit(bpListings) {
     const bpRoot = document.getElementById("bp-best");
     if (!bpRoot || !bpListings.length) return;
     const bpFeatured = bpListings.filter(item => item.featured);
-    const bpItems = bpFeatured.length ? bpFeatured.slice(0, 6) : bpListings.slice(0, 5);
+    const bpItems = bpFeatured;
+    if (!bpItems.length) return;
     const bpCount = bpItems.length;
     const bpIntervalMs = 5000;
     const bpLargest = Math.max(...bpItems.map(item => item.areaSqft || 0));

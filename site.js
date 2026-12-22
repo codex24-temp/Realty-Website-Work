@@ -339,9 +339,189 @@
     }
 
     buttons.forEach(function (b) {
-      b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
+      b.addEventListener("click", function () {
+        setMode(b.getAttribute("data-mode"));
+        var form = document.getElementById("searchForm");
+        if (form) form.requestSubmit();
+      });
     });
     setMode(params.get("for") === "rent" ? "rent" : "sale", (params.get("price") || "").trim());
+  }
+
+  /* Native pickers handle selection, validation and keyboard use. */
+  function initDropdowns() {
+    if (!window.CSS) return;
+    if (CSS.supports("(appearance: base-select) and selector(select::picker(select))")) {
+      /* Give long search values a text box that can ellipsize before the arrow. */
+      document.querySelectorAll(".field select").forEach(function (select) {
+        var trigger = el("button");
+        trigger.type = "button";
+        trigger.appendChild(el("selectedcontent"));
+        select.prepend(trigger);
+      });
+      return;
+    }
+
+    /* A pointer/touch fallback for browsers that only support popovers. */
+    if (!HTMLElement.prototype.showPopover) return;
+
+    root.classList.add("dropdown-popovers");
+    var active, toggling;
+    function control(target) {
+      var label = target.closest("label");
+      var select = target.closest("select") || (label && label.control);
+      if (select && select.matches("select:enabled") && !select.multiple && select.size <= 1) return select;
+    }
+
+    document.addEventListener("pointerdown", function (event) {
+      toggling = active && active === control(event.target);
+    }, true);
+    document.addEventListener("mousedown", function (event) {
+      if (event.button === 0 && control(event.target)) event.preventDefault();
+    });
+    document.addEventListener("click", function (event) {
+      var select = control(event.target);
+      if (!select || !event.detail || event.defaultPrevented) return;
+      event.preventDefault();
+      if (toggling || active === select) return;
+      openMenu(select);
+    });
+
+    function openMenu(select) {
+      var menu = el("div", "dropdown-menu glass");
+      menu.setAttribute("popover", "auto");
+      menu.setAttribute("role", "listbox");
+      var label = select.labels[0];
+      var caption = label && (label.querySelector(".cap, .form-label") || label.firstChild);
+      menu.setAttribute("aria-label", select.getAttribute("aria-label") || (caption && caption.textContent.trim()) || select.name);
+      Array.from(select.options).forEach(function (option) {
+        if (option.hidden) return;
+        var row = el("button", "dropdown-option", option.label);
+        row.type = "button";
+        row.disabled = option.matches(":disabled");
+        row.setAttribute("role", "option");
+        row.setAttribute("aria-selected", String(option.selected));
+        row.addEventListener("click", function () {
+          menu.hidePopover();
+          select.focus({ preventScroll: true });
+          if (select.disabled || option.selected) return;
+          select.selectedIndex = option.index;
+          select.dispatchEvent(new Event("input", { bubbles: true }));
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        menu.appendChild(row);
+      });
+      var choices = Array.from(menu.querySelectorAll("button:enabled"));
+      if (!choices.length) return;
+
+      function position() {
+        var rect = select.getBoundingClientRect();
+        var width = Math.min(window.innerWidth - 24, Math.max(rect.width, 240));
+        var gap = select.closest(".field") ? 16 : 7;
+        var above = rect.top - gap - 10;
+        var below = window.innerHeight - rect.bottom - gap - 10;
+        menu.style.width = width + "px";
+        var up = below < menu.scrollHeight && above > below;
+        menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) + "px";
+        menu.style.maxHeight = Math.min(360, Math.max(above, below)) + "px";
+        menu.style.top = (up ? rect.top - gap - menu.offsetHeight : rect.bottom + gap) + "px";
+      }
+      function dismiss(event) {
+        if (event.target !== menu && menu.matches(":popover-open")) menu.hidePopover();
+      }
+      menu.addEventListener("keydown", function (event) {
+        var i = choices.indexOf(document.activeElement);
+        var next = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: choices.length - 1 }[event.key];
+        if (typeof next === "number") {
+          event.preventDefault();
+          choices[Math.max(0, Math.min(next, choices.length - 1))].focus();
+        } else if (event.key === "Tab" || event.key === "Escape") {
+          if (event.key === "Escape") event.preventDefault();
+          menu.hidePopover();
+          select.focus({ preventScroll: true });
+        }
+      });
+      menu.addEventListener("beforetoggle", function (event) {
+        if (event.newState !== "closed") return;
+        active = null;
+        select.classList.remove("dropdown-open");
+        window.removeEventListener("resize", position);
+        window.removeEventListener("scroll", dismiss, true);
+        window.setTimeout(function () { menu.remove(); }, 160);
+      });
+      (select.closest("dialog") || document.body).appendChild(menu);
+      select.focus({ preventScroll: true });
+      menu.showPopover();
+      active = select;
+      select.classList.add("dropdown-open");
+      position();
+      var current = menu.querySelector("[aria-selected=true]:enabled") || choices[0];
+      current.focus({ preventScroll: true });
+      menu.scrollTop = current.offsetTop - (menu.clientHeight - current.offsetHeight) / 2;
+      window.addEventListener("resize", position);
+      window.addEventListener("scroll", dismiss, true);
+    }
+  }
+
+  function initHomeContactNavigation() {
+    var contact = document.getElementById("contact");
+    var contactLink = document.querySelector('.rail-link[href="#contact"]');
+    var homeLink = document.querySelector('.rail-link[href="index.html"]');
+    if (!contact || !contactLink || !homeLink) return;
+
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var navigating = false;
+    var navigationTimer;
+    var scheduled = false;
+
+    function highlight(link) {
+      [homeLink, contactLink].forEach(function (item) {
+        if (item === link) item.setAttribute("aria-current", "location");
+        else item.removeAttribute("aria-current");
+      });
+    }
+    function update() {
+      scheduled = false;
+      if (navigating) return;
+      var atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      var inContact = contact.getBoundingClientRect().top <= window.innerHeight * 0.65 || atBottom;
+      highlight(inContact ? contactLink : homeLink);
+    }
+    function onScroll() {
+      if (!scheduled) {
+        scheduled = true;
+        window.requestAnimationFrame(update);
+      }
+    }
+    function finishNavigation() {
+      window.clearTimeout(navigationTimer);
+      navigating = false;
+      update();
+    }
+    contactLink.addEventListener("click", function (event) {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigating = true;
+      highlight(contactLink);
+      if (window.location.hash !== "#contact") window.history.pushState(null, "", "#contact");
+      contact.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
+      window.clearTimeout(navigationTimer);
+      navigationTimer = window.setTimeout(finishNavigation, 1200);
+    });
+    homeLink.addEventListener("click", function (event) {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigating = true;
+      highlight(homeLink);
+      if (window.location.hash) window.history.pushState(null, "", window.location.pathname + window.location.search);
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
+      window.clearTimeout(navigationTimer);
+      navigationTimer = window.setTimeout(finishNavigation, 1200);
+    });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    window.addEventListener("scrollend", function () { if (navigating) finishNavigation(); });
+    update();
   }
 
   function initContact() {
@@ -426,7 +606,9 @@
     initTheme();
     initBrand();
     initSearchBar();
+    initDropdowns();
     initContact();
+    initHomeContactNavigation();
     initPointerGlow();
   }
 

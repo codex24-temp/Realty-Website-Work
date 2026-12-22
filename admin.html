@@ -144,7 +144,10 @@
         <label class="form-field field-span-2">Property photographs <span class="field-optional">Up to 8 JPEG, PNG, or WebP images, 8 MB each</span><input name="photos" id="listingPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
         <label class="form-field field-span-2">Photo description for accessibility<input name="photoAlt" id="listingPhotoAlt" maxlength="180" placeholder="Describe the exterior or room shown"></label>
         <div class="field-span-2 photo-preview" id="photoPreview" aria-live="polite"></div>
-        <label class="checkbox-field field-span-2"><input name="featured" id="listingFeatured" type="checkbox" value="true"> Feature this listing on the homepage</label>
+        <div class="field-span-2">
+          <label class="checkbox-field"><input name="featured" id="listingFeatured" type="checkbox" value="true" aria-describedby="listingFeaturedHelp"> Add to Best Properties cards</label>
+          <p class="field-optional" id="listingFeaturedHelp">Published listings checked here appear in the homepage Best Properties carousel.</p>
+        </div>
       </div>
       <p class="form-status" id="listingFormMessage" role="status" aria-live="polite"></p>
       <div class="dialog-actions"><button class="btn btn-glass" type="button" id="cancelListingDialog">Cancel</button><button class="btn btn-dark" type="submit" id="saveListingButton">Save property</button></div>

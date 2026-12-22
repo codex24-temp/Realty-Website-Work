@@ -391,6 +391,7 @@ function escapeLike(value) { return value.replace(/[\\%_]/g, match => "\\" + mat
 function findPublicListings(query) {
   const where = ["status = 'published'", "archived_at IS NULL"];
   const values = [];
+  if (String(query.featured) === "1") where.push("featured = 1");
   const listingType = cleanText(query.for, 20).toLowerCase();
   const category = cleanText(query.type || query.category, 30).toLowerCase();
   if (["sale", "rent"].includes(listingType)) { where.push("listing_type = ?"); values.push(listingType); }
