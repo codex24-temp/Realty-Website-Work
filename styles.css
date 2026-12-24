@@ -346,6 +346,22 @@ select option { color: #1B2440; background: #FFFFFF; }
 :root[data-theme="dark"] .theme .i-sun { display: block; }
 :root[data-theme="dark"] .theme .i-moon { display: none; }
 
+/* Reveal the new theme from the toggle's centre. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) { animation-duration: 1000ms; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) {
+    z-index: 2;
+    animation: theme-circle-reveal 1000ms cubic-bezier(.22, .65, .25, 1) both;
+  }
+  ::view-transition-old(root) { z-index: 1; }
+  @keyframes theme-circle-reveal {
+    from { clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%)); }
+    to { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)); }
+  }
+}
+
 /* ==========================================================================
    6. Homepage hero
    ========================================================================== */

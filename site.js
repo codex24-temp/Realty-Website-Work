@@ -215,14 +215,43 @@
   function initTheme() {
     var btn = document.getElementById("themeToggle");
     if (!btn) return;
+    var transition;
+    var requestedTheme = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     function label() {
       btn.setAttribute("aria-label", root.getAttribute("data-theme") === "dark" ? "Switch to light theme" : "Switch to dark theme");
     }
     btn.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) { /* ignore */ }
-      label();
+      var next = requestedTheme === "dark" ? "light" : "dark";
+      requestedTheme = next;
+      function applyTheme() {
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) { /* ignore */ }
+        label();
+      }
+      if (transition) transition.skipTransition();
+      if (!document.startViewTransition || reducedMotion.matches) {
+        applyTheme();
+        return;
+      }
+      var rect = btn.getBoundingClientRect();
+      var x = rect.left + rect.width / 2;
+      var y = rect.top + rect.height / 2;
+      var radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      root.style.setProperty("--theme-x", x + "px");
+      root.style.setProperty("--theme-y", y + "px");
+      root.style.setProperty("--theme-radius", radius + "px");
+      var current = document.startViewTransition(applyTheme);
+      transition = current;
+      current.ready.catch(function () { /* A newer transition may replace this one. */ });
+      current.finished.catch(function () {}).then(function () {
+        if (transition === current) {
+          transition = null;
+          root.style.removeProperty("--theme-x");
+          root.style.removeProperty("--theme-y");
+          root.style.removeProperty("--theme-radius");
+        }
+      });
     });
     label();
   }
