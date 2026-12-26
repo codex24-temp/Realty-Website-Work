@@ -48,23 +48,88 @@
   function setGallery(listing) {
     var main = $("photoMain");
     var thumbs = $("photoThumbs");
+    var dialog = $("propertyLightbox");
+    var stage = $("lightboxStage");
     main.replaceChildren();
     thumbs.replaceChildren();
     var photos = Array.isArray(listing.photos) ? listing.photos.filter(function (p) { return p && p.url; }) : [];
-    function select(photo, button) {
+    var selected = 0;
+    var opener = null;
+    function isVideo(item) { return item.kind === "video" || [".mp4", ".webm"].some(function (ext) { return item.url.split("?")[0].toLowerCase().endsWith(ext); }); }
+    function preview(item) {
+      var media = document.createElement(isVideo(item) ? "video" : "img");
+      media.src = item.url;
+      if (isVideo(item)) { media.muted = true; media.preload = "metadata"; media.playsInline = true; }
+      else { media.alt = item.alt || listing.title; media.decoding = "async"; }
+      return media;
+    }
+    function select(index) {
+      selected = index;
+      var photo = photos[index];
       main.replaceChildren();
-      var image = document.createElement("img");
-      image.src = photo.url;
-      image.alt = photo.alt || listing.title;
-      image.decoding = "async";
-      image.onerror = function () {
-        main.replaceChildren(node("p", "photo-fallback", "Property photographs are temporarily unavailable."));
+      var button = node("button", "property-photo-open");
+      button.type = "button";
+      button.setAttribute("aria-label", "Open full-screen " + (isVideo(photo) ? "video" : "photo") + " " + (index + 1));
+      var media = preview(photo);
+      media.onerror = function () {
+        button.replaceChildren(node("span", "photo-fallback", "Media is temporarily unavailable."));
       };
-      main.appendChild(image);
+      button.appendChild(media);
+      button.appendChild(node("span", "property-photo-hint", isVideo(photo) ? "▶  Open video" : "View full screen"));
+      button.addEventListener("click", function () { opener = button; openViewer(selected); });
+      main.appendChild(button);
       Array.prototype.forEach.call(thumbs.querySelectorAll("button"), function (item) {
-        item.setAttribute("aria-pressed", String(item === button));
+        item.setAttribute("aria-pressed", String(Number(item.dataset.index) === index));
       });
     }
+    function showSlide(index) {
+      index = (index + photos.length) % photos.length;
+      select(index);
+      stage.replaceChildren();
+      var item = photos[index];
+      var media = document.createElement(isVideo(item) ? "video" : "img");
+      media.src = item.url;
+      if (isVideo(item)) { media.controls = true; media.playsInline = true; media.preload = "metadata"; }
+      else { media.alt = item.alt || listing.title; }
+      media.onerror = function () {
+        if (stage.contains(media)) stage.replaceChildren(node("p", "lightbox-error", "This media could not be loaded."));
+      };
+      stage.appendChild(media);
+      $("lightboxCount").textContent = (isVideo(item) ? "Video " : "Photo ") + (index + 1) + " / " + photos.length;
+      $("lightboxPrev").hidden = $("lightboxNext").hidden = photos.length < 2;
+    }
+    function openViewer(index) {
+      showSlide(index);
+      dialog.showModal();
+      $("lightboxClose").focus();
+    }
+    $("lightboxClose").onclick = function () { dialog.close(); };
+    $("lightboxPrev").onclick = function () { showSlide(selected - 1); };
+    $("lightboxNext").onclick = function () { showSlide(selected + 1); };
+    dialog.onclose = function () {
+      stage.replaceChildren();
+      if (opener) { var current = main.querySelector("button"); if (current) current.focus(); }
+    };
+    dialog.onkeydown = function (event) {
+      if (event.target.tagName === "VIDEO") return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        showSlide(selected + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    };
+    var touchStart = null;
+    stage.ontouchstart = function (event) {
+      if (event.touches.length !== 1 || (event.target.tagName === "VIDEO" && event.touches[0].clientY > event.target.getBoundingClientRect().bottom - 65)) { touchStart = null; return; }
+      touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    };
+    stage.ontouchend = function (event) {
+      if (!touchStart || !event.changedTouches.length) return;
+      var dx = event.changedTouches[0].clientX - touchStart.x;
+      var dy = event.changedTouches[0].clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) showSlide(selected + (dx < 0 ? 1 : -1));
+    };
+    stage.ontouchcancel = function () { touchStart = null; };
     if (!photos.length) {
       main.appendChild(node("p", "photo-fallback", "No property photographs have been added yet."));
       thumbs.hidden = true;
@@ -74,17 +139,17 @@
     photos.forEach(function (photo, index) {
       var button = node("button", "photo-thumb");
       button.type = "button";
-      button.setAttribute("aria-label", "Show photograph " + (index + 1));
+      button.dataset.index = index;
+      button.setAttribute("aria-label", "Show " + (isVideo(photo) ? "video " : "photo ") + (index + 1));
       button.setAttribute("aria-pressed", "false");
-      var image = document.createElement("img");
-      image.src = photo.url;
-      image.alt = "";
-      image.loading = "lazy";
-      button.appendChild(image);
-      button.addEventListener("click", function () { select(photo, button); });
+      var media = preview(photo);
+      if (!isVideo(photo)) { media.alt = ""; media.loading = "lazy"; }
+      button.appendChild(media);
+      if (isVideo(photo)) button.appendChild(node("span", "thumb-play", "▶"));
+      button.addEventListener("click", function () { select(index); });
       thumbs.appendChild(button);
     });
-    select(photos[0], thumbs.firstElementChild);
+    select(0);
   }
   function render(listing) {
     if (/^demo-[0-9]+$/.test(listing.id)) {

@@ -48,9 +48,9 @@
     <p class="breadcrumb"><a href="search.html">Search properties</a> / <span id="breadcrumbTitle">Property</span></p>
     <section class="property-layout" id="propertyContent" hidden>
       <div class="property-main">
-        <section class="property-gallery panel glass" aria-label="Property photographs">
+        <section class="property-gallery panel glass" aria-label="Property photos and videos">
           <div class="property-photo" id="photoMain"></div>
-          <div class="photo-thumbs" id="photoThumbs" aria-label="Choose a photograph"></div>
+          <div class="photo-thumbs" id="photoThumbs" aria-label="Choose property media"></div>
         </section>
         <section class="property-description panel glass" aria-labelledby="descriptionTitle">
           <h2 id="descriptionTitle">About this property</h2>
@@ -108,5 +108,14 @@
     </div>
   </footer>
   <script src="property.js" defer></script>
+  <dialog class="property-lightbox" id="propertyLightbox" aria-label="Property media viewer">
+    <div class="lightbox-bar">
+      <span id="lightboxCount" aria-live="polite"></span>
+      <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Close full-screen gallery">×</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage"></div>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous photo or video">‹</button>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next photo or video">›</button>
+  </dialog>
 </body>
 </html>

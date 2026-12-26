@@ -18,6 +18,7 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const PRODUCTION = process.env.NODE_ENV === "production";
 const DATA_DIRECTORY = path.resolve(ROOT, "data");
+const LISTING_STAGING_DIRECTORY = path.join(path.dirname(DATABASE_PATH), "listing-staging");
 const DATABASE_PATH = path.resolve(ROOT, process.env.DATABASE_PATH || "./data/realty.sqlite");
 const UPLOAD_DIRECTORY = path.resolve(ROOT, process.env.UPLOAD_DIRECTORY || "./data/uploads");
 const SELLER_UPLOAD_DIRECTORY = path.resolve(ROOT, process.env.SELLER_UPLOAD_DIRECTORY || "./data/seller-uploads");
@@ -34,6 +35,7 @@ if (PRODUCTION && (!process.env.SESSION_SECRET || Buffer.byteLength(process.env.
 fs.mkdirSync(DATA_DIRECTORY, { recursive: true });
 fs.mkdirSync(UPLOAD_DIRECTORY, { recursive: true });
 fs.mkdirSync(SELLER_UPLOAD_DIRECTORY, { recursive: true });
+fs.mkdirSync(LISTING_STAGING_DIRECTORY, { recursive: true });
 fs.mkdirSync(path.dirname(DATABASE_PATH), { recursive: true });
 
 const db = new Database(DATABASE_PATH);
@@ -249,7 +251,7 @@ app.use("/uploads", express.static(UPLOAD_DIRECTORY, {
 
 function asListing(row) {
   const photos = jsonArray(row.photos_json);
-  const first = photos[0] || {};
+  const first = photos.find(item => item.kind !== "video" && !/\.(mp4|webm)$/i.test(item.url || "")) || {};
   return {
     id: row.id,
     title: row.title,
@@ -344,7 +346,7 @@ function validSellerMedia(file) {
 }
 
 function removeUploadedFiles(files) {
-  (files || []).forEach(file => {
+  (Array.isArray(files) ? files : Object.values(files || {}).flat()).forEach(file => {
     try { fs.unlinkSync(file.path); } catch (_) {}
   });
 }
@@ -359,14 +361,32 @@ function makePhotoList(existing, body, files, title) {
   }
   const keep = oldPhotos.filter(photo => retained.includes(photo.url));
   const uploads = files || [];
-  if (keep.length + uploads.length > 8) throw httpError(400, "A listing can have at most 8 photographs.");
-  const extensionByFile = uploads.map(imageExtension);
-  if (extensionByFile.some(extension => !extension)) throw httpError(400, "Upload genuine JPEG, PNG, or WebP property photographs.");
+  const allFiles = Array.isArray(uploads) ? uploads : [...(uploads.photos || []), ...(uploads.videos || [])];
+  const isVideo = item => item.kind === "video" || /\.(mp4|webm)$/i.test(item.url || "");
+  const videoCount = keep.filter(isVideo).length + allFiles.filter(file => file.fieldname === "videos").length;
+  const photoCount = keep.filter(item => !isVideo(item)).length + allFiles.filter(file => file.fieldname !== "videos").length;
+  if (photoCount > 8 || videoCount > 2) throw httpError(400, "A listing can have at most 8 photos and 2 videos.");
+  const extensionByFile = allFiles.map(file => {
+    const descriptor = fs.openSync(file.path, "r");
+    const header = Buffer.alloc(16);
+    let size;
+    try { size = fs.readSync(descriptor, header, 0, header.length, 0); }
+    finally { fs.closeSync(descriptor); }
+    const bytes = header.subarray(0, size);
+    if (file.fieldname !== "videos") {
+      if (file.size > 8 * 1024 * 1024) throw httpError(400, "Each photograph must be 8 MB or smaller.");
+      return imageExtension({ buffer: bytes });
+    }
+    if (file.mimetype === "video/mp4" && size >= 12 && bytes.toString("ascii", 4, 8) === "ftyp") return ".mp4";
+    if (file.mimetype === "video/webm" && size >= 4 && bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))) return ".webm";
+    return "";
+  });
+  if (extensionByFile.some(extension => !extension)) throw httpError(400, "Upload valid JPEG, PNG, WebP, MP4 or WebM files.");
   const alt = cleanText(body.photoAlt, 180) || title;
-  const added = uploads.map((file, index) => {
+  const added = allFiles.map((file, index) => {
     const filename = crypto.randomUUID() + extensionByFile[index];
-    fs.writeFileSync(path.join(UPLOAD_DIRECTORY, filename), file.buffer, { flag: "wx" });
-    return { url: "/uploads/" + filename, alt };
+    fs.copyFileSync(file.path, path.join(UPLOAD_DIRECTORY, filename), fs.constants.COPYFILE_EXCL);
+    return { url: "/uploads/" + filename, alt, kind: file.fieldname === "videos" ? "video" : "image" };
   });
   return keep.concat(added);
 }
@@ -453,13 +473,17 @@ const sellerSubmissionLimiter = rateLimit({
   message: { error: "We could not accept another property submission right now. Please try again later or contact us directly." }
 });
 const listingPhotoUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024, files: 8, fields: 24, fieldSize: 12000 },
+  storage: multer.diskStorage({
+    destination: LISTING_STAGING_DIRECTORY,
+    filename(_request, _file, callback) { callback(null, crypto.randomUUID() + ".tmp"); }
+  }),
+  limits: { fileSize: 40 * 1024 * 1024, files: 10, fields: 24, fieldSize: 12000 },
   fileFilter(_request, file, callback) {
-    if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) return callback(null, true);
-    return callback(httpError(400, "Use JPEG, PNG, or WebP property photographs."));
+    if (file.fieldname === "photos" && ["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) return callback(null, true);
+    if (file.fieldname === "videos" && ["video/mp4", "video/webm"].includes(file.mimetype)) return callback(null, true);
+    return callback(httpError(400, "Use JPEG, PNG, WebP, MP4 or WebM files."));
   }
-});
+}).fields([{ name: "photos", maxCount: 8 }, { name: "videos", maxCount: 2 }]);
 const sellerMediaExtensions = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
@@ -891,7 +915,7 @@ app.get("/api/admin/activity", requireAdmin, (_request, response) => {
   })) });
 });
 
-app.post("/api/admin/listings", requireAdmin, requireCsrf, listingPhotoUpload.array("photos", 8), (request, response, next) => {
+app.post("/api/admin/listings", requireAdmin, requireCsrf, listingPhotoUpload, (request, response, next) => {
   try {
     const input = parseListingInput(request.body);
     const photos = makePhotoList(null, request.body, request.files, input.title);
@@ -910,9 +934,10 @@ app.post("/api/admin/listings", requireAdmin, requireCsrf, listingPhotoUpload.ar
     recordActivity("listing_created", "Added property: " + input.title, id);
     response.status(201).json({ listing: asListing(db.prepare("SELECT * FROM listings WHERE id = ?").get(id)) });
   } catch (error) { next(error); }
+  finally { removeUploadedFiles(request.files); }
 });
 
-app.patch("/api/admin/listings/:id", requireAdmin, requireCsrf, listingPhotoUpload.array("photos", 8), (request, response, next) => {
+app.patch("/api/admin/listings/:id", requireAdmin, requireCsrf, listingPhotoUpload, (request, response, next) => {
   try {
     const existing = db.prepare("SELECT * FROM listings WHERE id = ?").get(request.params.id);
     if (!existing) return response.status(404).json({ error: "Property not found." });
@@ -932,6 +957,7 @@ app.patch("/api/admin/listings/:id", requireAdmin, requireCsrf, listingPhotoUplo
     recordActivity("listing_updated", "Updated property: " + input.title, existing.id);
     response.json({ listing: asListing(db.prepare("SELECT * FROM listings WHERE id = ?").get(existing.id)) });
   } catch (error) { next(error); }
+  finally { removeUploadedFiles(request.files); }
 });
 
 app.delete("/api/admin/listings/:id", requireAdmin, requireCsrf, (request, response) => {

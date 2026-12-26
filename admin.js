@@ -10,6 +10,7 @@
   var currentTab = "overview";
   var keptPhotos = [];
   var selectedFiles = [];
+  var selectedVideos = [];
   var objectUrls = [];
   var toastTimer = 0;
   var lastNewCount = null;
@@ -436,14 +437,23 @@
     selectedFiles.forEach(function (file) { transfer.items.add(file); });
     $("listingPhotos").files = transfer.files;
   }
+  function setVideos(files) {
+    selectedVideos = files;
+    var transfer = new DataTransfer();
+    files.forEach(function (file) { transfer.items.add(file); });
+    $("listingVideos").files = transfer.files;
+  }
   function renderPhotoPreview() {
     releaseObjectUrls();
     var holder = $("photoPreview");
     holder.replaceChildren();
     keptPhotos.forEach(function (photo, index) {
       var wrapper = el("div", "photo-preview-item");
-      var image = document.createElement("img"); image.src = photo.url; image.alt = photo.alt || "Existing property photograph";
-      var remove = el("button", "", "Remove"); remove.type = "button"; remove.setAttribute("aria-label", "Remove photograph");
+      var video = photo.kind === "video" || [".mp4", ".webm"].some(function (ext) { return photo.url.toLowerCase().endsWith(ext); });
+      var image = document.createElement(video ? "video" : "img"); image.src = photo.url;
+      if (video) { image.muted = true; image.playsInline = true; image.preload = "metadata"; }
+      else image.alt = photo.alt || "Existing property photograph";
+      var remove = el("button", "", "Remove"); remove.type = "button"; remove.setAttribute("aria-label", "Remove media");
       remove.addEventListener("click", function () { keptPhotos.splice(index, 1); $("retainedPhotos").value = JSON.stringify(keptPhotos.map(function (item) { return item.url; })); renderPhotoPreview(); });
       wrapper.append(image, remove); holder.appendChild(wrapper);
     });
@@ -455,12 +465,21 @@
       remove.addEventListener("click", function () { var next = selectedFiles.slice(); next.splice(index, 1); setFiles(next); renderPhotoPreview(); });
       wrapper.append(image, remove); holder.appendChild(wrapper);
     });
+    selectedVideos.forEach(function (file, index) {
+      var wrapper = el("div", "photo-preview-item");
+      var url = URL.createObjectURL(file); objectUrls.push(url);
+      var video = document.createElement("video"); video.src = url; video.muted = true; video.playsInline = true; video.preload = "metadata";
+      var remove = el("button", "", "Remove"); remove.type = "button"; remove.setAttribute("aria-label", "Remove " + file.name);
+      remove.addEventListener("click", function () { var next = selectedVideos.slice(); next.splice(index, 1); setVideos(next); renderPhotoPreview(); });
+      wrapper.append(video, remove); holder.appendChild(wrapper);
+    });
   }
   function clearListingForm() {
     $("listingForm").reset();
     $("listingId").value = "";
     keptPhotos = [];
     selectedFiles = [];
+    selectedVideos = [];
     $("retainedPhotos").value = "[]";
     setMessage($("listingFormMessage"), "", "");
     setConditionalFields();
@@ -537,11 +556,22 @@
   $("listingCategory").addEventListener("change", setConditionalFields);
   $("listingPhotos").addEventListener("change", function (event) {
     var next = selectedFiles.concat(Array.prototype.slice.call(event.target.files || []));
-    if (keptPhotos.length + next.length > 8) {
+    var keptImageCount = keptPhotos.filter(function (p) { return p.kind !== "video" && ![".mp4", ".webm"].some(function (ext) { return p.url.toLowerCase().endsWith(ext); }); }).length;
+    if (keptImageCount + next.length > 8) {
       setMessage($("listingFormMessage"), "A property can have at most 8 photographs.", "error");
-      next = next.slice(0, Math.max(0, 8 - keptPhotos.length));
+      next = next.slice(0, Math.max(0, 8 - keptImageCount));
     }
     setFiles(next);
+    renderPhotoPreview();
+  });
+  $("listingVideos").addEventListener("change", function (event) {
+    var next = selectedVideos.concat(Array.prototype.slice.call(event.target.files || []));
+    var keptCount = keptPhotos.filter(function (p) { return p.kind === "video" || [".mp4", ".webm"].some(function (ext) { return p.url.toLowerCase().endsWith(ext); }); }).length;
+    if (keptCount + next.length > 2) {
+      setMessage($("listingFormMessage"), "A property can have at most 2 videos.", "error");
+      next = next.slice(0, Math.max(0, 2 - keptCount));
+    }
+    setVideos(next);
     renderPhotoPreview();
   });
   $("listingForm").addEventListener("submit", async function (event) {
